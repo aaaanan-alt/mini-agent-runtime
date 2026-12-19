@@ -54,4 +54,4 @@
 - 本地使用 Python 3.13 和独立的 MySQL 8.4 测试库，此前记录为 102 项测试通过，Python 语句覆盖率为 92.55%，不含前端脚本。
 - Chrome 下用离线模式测过注册、发消息、查看执行轨迹、切换会话和重新登录后查看历史记录，也在 390 像素宽的窗口下测过消息发送。
 - 真实联调共发出 11 次模型请求，包含乘法复测。后续修改没有重新跑整套真实联调。
-- Docker Compose 已检查配置。当时本机没有可用的 Docker 引擎，容器启动和远程 GitHub Actions 运行结果尚未验证。
+- 本机缺少 Docker 引擎，只检查了 Compose 配置。随后在 [GitHub Actions 第 2 次运行](https://github.com/aaaanan-alt/mini-agent-runtime/actions/runs/50441704327) 中，自动化测试和打包均通过。Docker Compose 成功启动 MySQL 和 API 服务，HTTP 冒烟测试也通过了。
