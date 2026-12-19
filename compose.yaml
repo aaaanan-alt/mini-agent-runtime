@@ -1,0 +1,88 @@
+x-mysql: &mysql
+  image: mysql:8.4
+  healthcheck:
+    test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u $$MYSQL_USER -D $$MYSQL_DATABASE -e 'SELECT 1'"]
+    interval: 3s
+    timeout: 5s
+    retries: 30
+    start_period: 15s
+
+services:
+  db:
+    <<: *mysql
+    environment:
+      MYSQL_DATABASE: mini_agent
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_USER: agent
+      MYSQL_PASSWORD: ${DB_PASSWORD:-local-demo-only}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  api:
+    build:
+      context: .
+      target: api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: mini_agent
+      DB_USER: agent
+      DB_PASSWORD: ${DB_PASSWORD:-local-demo-only}
+      LLM_PROVIDER: fake
+      CONTEXT_TOKENS: ${CONTEXT_TOKENS:-16000}
+      OUTPUT_TOKENS: ${OUTPUT_TOKENS:-2000}
+      RECENT_RUNS: ${RECENT_RUNS:-6}
+      COMPRESS_TRIGGER: ${COMPRESS_TRIGGER:-0.8}
+      COMPRESS_TARGET: ${COMPRESS_TARGET:-0.6}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      RUN_TIMEOUT_SECONDS: ${RUN_TIMEOUT_SECONDS:-90}
+      MAX_MODEL_ROUNDS: ${MAX_MODEL_ROUNDS:-8}
+      MAX_TOOL_CALLS: ${MAX_TOOL_CALLS:-12}
+      TOOL_TIMEOUT_SECONDS: ${TOOL_TIMEOUT_SECONDS:-5}
+      MAX_NO_PROGRESS: ${MAX_NO_PROGRESS:-3}
+      MAX_CONCURRENT_RUNS: ${MAX_CONCURRENT_RUNS:-5}
+      SESSION_QUEUE_LIMIT: ${SESSION_QUEUE_LIMIT:-10}
+      GLOBAL_QUEUE_LIMIT: ${GLOBAL_QUEUE_LIMIT:-100}
+      QUEUE_TIMEOUT_SECONDS: ${QUEUE_TIMEOUT_SECONDS:-300}
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health',timeout=3)"]
+      interval: 5s
+      retries: 10
+
+  test-db:
+    <<: *mysql
+    profiles: [test]
+    environment:
+      MYSQL_DATABASE: mini_agent_test
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_USER: agent_test
+      MYSQL_PASSWORD: isolated-test-only
+    tmpfs:
+      - /var/lib/mysql
+
+  test:
+    profiles: [test]
+    build:
+      context: .
+      target: test
+    depends_on:
+      test-db:
+        condition: service_healthy
+    environment:
+      DB_HOST: test-db
+      DB_PORT: "3306"
+      DB_USER: agent_test
+      DB_PASSWORD: isolated-test-only
+      AGENT_TEST_DB: mini_agent_test
+      LLM_PROVIDER: fake
+
+volumes:
+  mysql_data:

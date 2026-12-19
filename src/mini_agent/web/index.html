@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Agent · 对话</title>
+<link rel="stylesheet" href="/assets/chat.css">
+<script defer src="/assets/chat.js"></script>
+<body class="locked">
+<form id="auth">
+  <strong><b>✳</b> Mini Agent</strong>
+  <h1>登录</h1>
+  <label>用户名<input id="username" autocomplete="username" required maxlength="48" placeholder="中文、字母、数字或 _ . -"></label>
+  <label>密码<input id="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="至少 8 位"></label>
+  <div id="authError" aria-live="polite"></div>
+  <button id="submitAuth">登录</button>
+  <button id="switchAuth" type="button">没有账号？注册</button>
+</form>
+<aside>
+  <strong><b>✳</b> Mini Agent</strong>
+  <button id="create" disabled>＋　新建会话</button>
+  <small>会话记录</small>
+  <nav></nav>
+  <div id="identity"><span id="user"></span><button id="logout">退出登录</button></div>
+</aside>
+<main>
+  <header><button id="menu" aria-label="会话菜单">☰</button><strong id="title">对话</strong><button id="toggle" aria-controls="panel" aria-expanded="true">详情 ◫</button></header>
+  <div id="workspace"><div id="chat">
+  <section aria-label="聊天记录"></section>
+  <footer>
+    <div role="alert"></div>
+    <form id="compose">
+      <textarea rows="2" maxlength="32000" placeholder="输入消息，Shift + Enter 换行" aria-label="消息" disabled></textarea>
+      <button aria-label="发送" disabled>↑</button>
+    </form>
+  </footer>
+  </div>
+  <div id="panel" role="complementary" aria-label="会话详情">
+    <select id="task" aria-label="查看任务"></select>
+    <div id="stats"></div>
+  </div></div>
+</main>
+</html>

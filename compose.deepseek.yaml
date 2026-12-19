@@ -1,0 +1,6 @@
+services:
+  api:
+    environment:
+      LLM_PROVIDER: deepseek
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:?需要在本地配置密钥}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
