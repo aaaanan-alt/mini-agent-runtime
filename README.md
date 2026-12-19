@@ -2,7 +2,7 @@
 
 用 Python 3.13、FastAPI 和 MySQL 8.4 实现多会话 Agent。核心循环、上下文组装、工具调度、重试和会话排队由项目实现。OpenAI Python SDK 只负责访问 DeepSeek 兼容接口。
 
-[架构与数据表](docs/系统架构设计.md) · [五道架构设计题](docs/架构设计题答案.md) · [AI 使用与联调记录](docs/AI使用与问题解决记录.md) · [原题](https://ucnk0qbix8zv.feishu.cn/docx/BQkad8EA6oXK1rxuqbec9ycXnbd)
+[架构与数据表](docs/系统架构设计.md) · [五道架构设计题](docs/架构设计题答案.md) · [AI 使用与联调记录](docs/AI使用与问题解决记录.md)
 
 ## 先看两个窗口
 
